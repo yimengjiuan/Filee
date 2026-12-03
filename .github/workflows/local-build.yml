@@ -1,0 +1,36 @@
+# Local CI build: produces the Windows installer and portable zip as runnable artifacts.
+# Triggered manually (workflow_dispatch) or by pushes to the ci-build branch.
+name: Local build (win-x64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci-build]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Setup + Portable (win-x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build installer and portable package
+        shell: pwsh
+        run: ./build/build-installer.ps1 -Portable -OutputDir Releases
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Filee-win-x64
+          path: |
+            Releases/Filee-*-Setup.exe
+            Releases/Filee-*-Portable.zip
+            Releases/*-SHA256SUMS.txt
+          if-no-files-found: error
