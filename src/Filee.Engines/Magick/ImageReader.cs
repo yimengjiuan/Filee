@@ -1,0 +1,197 @@
+// Reads source images with ImageMagick, handling the formats that need more than "open the file": camera RAW
+// (LibRaw settings), layered PSD/PSB (one flattened picture instead of one file per layer) and Windows
+// metafiles (rendered at the preset's DPI), APNG (Filee's own reader composes the frames) and uncompressed DICOM
+// (Filee's own reader, as ImageMagick's Q8 build reads only 8-bit DICOM), FITS (Filee's own reader, stretched and
+// debayered as the preset says), SRTM elevation tiles (HGT, Filee's own reader), the photo of an iPhone LIVP, the
+// merged picture of a Krita KRA, the layers of a Paint.NET PDN merged as Paint.NET shows them, those of a GIMP XCF
+// as GIMP shows them (Filee's own reader, as ImageMagick reads only 8-bit files without zlib and merges them its own
+// way), the frames of a Valve texture (VTF), a Blizzard texture (BLP) and the icon of a Windows program. Used by every
+// engine that takes a raster image as input.
+
+using Filee.Core.Formats;
+using Filee.Core.Presets;
+using Filee.Engines.Wic;
+using ImageMagick;
+using ImageMagick.Formats;
+
+namespace Filee.Engines.Magick;
+
+/// <summary>Opens images for conversion.</summary>
+internal static class ImageReader
+{
+    /// <summary>Smallest density metafiles are rendered at, so EMF/WMF output is never blurry.</summary>
+    private const int MinimumMetafileDpi = 150;
+
+    /// <summary>
+    /// Reads <paramref name="path"/> as format <paramref name="formatId"/>. Layered formats come back as a single,
+    /// flattened image; other multi-frame formats (TIFF pages, GIF frames, ICO sizes) keep all frames.
+    /// </summary>
+    /// <param name="cancellationToken">Stops the merge of a GIMP file between rows or the Windows TIFF fallback between pages.</param>
+    public static MagickImageCollection Read(string path, string formatId, Preset preset,
+        CancellationToken cancellationToken = default)
+    {
+        if (formatId == "apng")
+            return Apng.Read(path);
+        if (formatId == "ani")
+            return Ani.Read(path);
+        if (formatId == "dcm" && Dicom.TryRead(path) is { } scan)
+            return scan;
+        if (formatId == "livp")
+            return ReadLivePhoto(path, preset);
+        if (formatId == "kra")
+            return ReadPackaged(Krita.ReadMerged(path), "png", preset);
+        if (formatId == "pdn")
+            return [PaintNet.ReadFlattened(path)];
+        if (formatId == "xcf")
+            return [Xcf.ReadFlattened(path, cancellationToken)];
+        if (formatId == "vtf")
+            return Vtf.Read(path);
+        if (formatId == "blp")
+            return Blp.Read(path);
+        if (formatId == FormatRegistry.Program)
+            return ReadPackaged(ProgramIcon.Read(path), "ico", preset);
+        if (formatId == "fits")
+            return [FitsRendering.ToMagick(Fits.Read(path), preset.Image.FitsDebayer)];
+        if (formatId == "hgt")
+            return [Hgt.ToMagick(path, cancellationToken)];
+        if (formatId == "tiff" && GeoTiff.TryRead(path, cancellationToken) is { } geoTiff)
+            return [geoTiff];
+
+        var images = new MagickImageCollection();
+        var settings = Settings(formatId, preset);
+        try
+        {
+            images.Read(path, settings);
+            if (formatId == "dds")
+                DdsChannelOrder.Correct(path, images);
+            // LibRaw writes its BT.709 curve, which Filee would otherwise treat as sRGB (#1545).
+            if (formatId == "raw")
+                RawTone.ToSrgb(images);
+        }
+        catch (MagickException ex) when (formatId == "tiff" && IsTiffStripReadError(ex.Message))
+        {
+            images.Dispose();
+            if (!OperatingSystem.IsWindows())
+                throw;
+
+            // Some TIFFs (including large map rasters) have strips that libtiff rejects but Windows can decode.
+            // Keep the normal reader for all other TIFFs, and never treat a partial set of pages as success.
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                return WicImageReader.ReadTiff(path, cancellationToken);
+            }
+            catch (Exception fallback) when (fallback is InvalidDataException or InvalidOperationException or MagickException
+                or System.Runtime.InteropServices.COMException)
+            {
+                throw new InvalidOperationException(
+                    ex.Message + " Windows TIFF fallback also failed: " + fallback.Message,
+                    new AggregateException(ex, fallback));
+            }
+        }
+        catch (MagickException ex) when (formatId == "dcm")
+        {
+            images.Dispose();
+            throw new InvalidOperationException(
+                "This DICOM image is compressed in a way Filee can't read (more than 8 bits per sample, or an unusual " +
+                "compression). Export it uncompressed from the viewing software and try again. (" + ex.Message + ")", ex);
+        }
+        catch
+        {
+            images.Dispose();
+            throw;
+        }
+
+        // The metafile was rendered at this density, but ImageMagick doesn't record it on the image: without it,
+        // an EMF placed in a PDF would come out at 96 dpi instead of its real size.
+        if (formatId is "emf" or "wmf" && settings.Density is { } density)
+        {
+            foreach (var image in images)
+                image.Density = density;
+        }
+
+        // A MIFF palette image keeps its transparency per pixel while its palette says opaque, so writers that store a
+        // palette (PNG) would lose it: make it direct colour with the pixels' own alpha.
+        if (formatId == "miff")
+        {
+            foreach (var image in images.Where(i => i.ClassType == ClassType.Pseudo && i.HasAlpha))
+            {
+                var rgba = image.GetPixels().ToByteArray(PixelMapping.RGBA)!;
+                image.ClassType = ClassType.Direct;
+                image.ImportPixels(rgba, new PixelImportSettings(image.Width, image.Height, StorageType.Char, PixelMapping.RGBA));
+            }
+        }
+
+        return images;
+    }
+
+    /// <summary>Only retry strip decoding failures, not resource limits or unrelated conversion errors.</summary>
+    internal static bool IsTiffStripReadError(string message) =>
+        message.Contains("TIFFFillStrip", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("TIFFReadEncodedStrip", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("Read error on strip", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The photo (JPEG or HEIC) of a LIVP, read from the package without unpacking it.</summary>
+    private static MagickImageCollection ReadLivePhoto(string path, Preset preset)
+    {
+        var (data, format) = Media.LivePhotoSource.ReadStill(path);
+        return ReadPackaged(data, format, preset);
+    }
+
+    /// <summary>A picture taken out of a package in memory, in <paramref name="format"/>.</summary>
+    private static MagickImageCollection ReadPackaged(byte[] data, string format, Preset preset)
+    {
+        var settings = Settings(format, preset);
+        settings.Format = ImageEncoder.ToMagickFormat(format);
+        var images = new MagickImageCollection();
+        try
+        {
+            images.Read(data, settings);
+            return images;
+        }
+        catch
+        {
+            images.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Read settings per source format.</summary>
+    internal static MagickReadSettings Settings(string formatId, Preset preset)
+    {
+        var settings = new MagickReadSettings();
+        if (ImageEncoder.ExplicitCoder.Contains(formatId))
+            settings.Format = ImageEncoder.ToMagickFormat(formatId);
+        switch (formatId)
+        {
+            case "raw":
+                // LibRaw decodes every camera format; forcing the DNG coder also covers extensions ImageMagick doesn't
+                // register (.srw) and ".raw", which ImageMagick would otherwise read as headerless pixel data.
+                // LibRaw doesn't rotate (ImageMagick records the orientation), so ApplyOptions' AutoOrient turns it.
+                settings.Format = MagickFormat.Dng;
+                settings.SetDefines(new DngReadDefines
+                {
+                    UseCameraWhiteBalance = true,
+                    UseAutoWhiteBalance = false,
+                    OutputColor = DngOutputColor.SRGB,
+                    InterpolationQuality = DngInterpolation.Ahd,
+                    DisableAutoBrightness = false,
+                });
+                break;
+            case "psd":
+            case "psb":
+                // Frame 0 is Photoshop's composite of all visible layers (ImageMagick builds it from the layers when a
+                // file was saved without "maximize compatibility"); asking for that frame only skips decoding layers.
+                settings.FrameIndex = 0;
+                settings.FrameCount = 1;
+                break;
+            case "emf":
+            case "wmf":
+                var dpi = Math.Max(MinimumMetafileDpi, Math.Clamp(preset.Pdf.RenderDpi, 36, 1200));
+                settings.Density = new Density(dpi, dpi, DensityUnit.PixelsPerInch);
+                settings.BackgroundColor = MagickColors.Transparent;
+                break;
+        }
+        return settings;
+    }
+}

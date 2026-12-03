@@ -1,0 +1,333 @@
+{
+  "_comment": "Downloadable conversion engines: pinned URL + SHA-256. Used by the app (Settings > Engines, first-run setup) and by build/fetch-engines.ps1. Bumping a version = change url, sha256 and size together. minimumMacOS: the oldest macOS a macOS download runs on; older Macs are not offered it.",
+  "components": {
+    "rhwp": {
+      "version": "0.8.7",
+      "url": "https://github.com/edwardkim/rhwp/releases/download/v0.8.7/rhwp-v0.8.7-windows-x86_64.zip",
+      "sha256": "F7AC326E98F595AE8FECD8DA7A614EE9A37DB77BDF938782A8E07C9DA473EC6F",
+      "size": 19796112,
+      "kind": "zip"
+    },
+    "7zip": {
+      "version": "26.05",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.05/7z2605-x64.msi",
+      "sha256": "3FE4AB99FA15629C652944309A2B2BC6E41FC933FC6B63F5DF1EBCF3AEA68263",
+      "size": 2008576,
+      "kind": "msi"
+    },
+    "pandoc": {
+      "version": "3.13",
+      "url": "https://github.com/jgm/pandoc/releases/download/3.13/pandoc-3.13-windows-x86_64.zip",
+      "sha256": "23E1F2E978A3DF80DB8BF65C9C59534F41A23140480CFB4F783A882AB7DC6A4E",
+      "size": 42983200,
+      "kind": "zip"
+    },
+    "jre": {
+      "version": "21.0.13",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_windows_hotspot_21.0.13_9.zip",
+      "sha256": "2332C0B4CFF6BED722DA3567C91D5E47568BCBA863FA4945D0A8D6FC76158628",
+      "size": 49106397,
+      "kind": "zip"
+    },
+    "libreoffice": {
+      "version": "26.2.6",
+      "url": "https://downloadarchive.documentfoundation.org/libreoffice/old/26.2.6.3/win/x86_64/LibreOffice_26.2.6.3_Win_x86-64.msi",
+      "sha256": "F9877032FD908BEB9C0DDF06DF4AF5C2E85F419C42E14876C4CCE5AAE5FB2660",
+      "size": 373252096,
+      "kind": "msi"
+    },
+    "h2orestart": {
+      "version": "0.8.0",
+      "url": "https://github.com/ebandal/H2Orestart/releases/download/v0.8.0/H2Orestart.oxt",
+      "sha256": "F36C19FA6B7DFF1CF34114D926BDC088E6BCFA7FDC93D67EAAFD3F572BE1D62C",
+      "size": 611297,
+      "kind": "oxt"
+    },
+    "ghostscript": {
+      "version": "10.08.0",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/ghostscript-10.08.0-hac47afa_0.conda",
+      "sha256": "512BE9413C58B0AD3A2CD95A63EAEA73CBE32D9A6B9170C848BF825694A4ADB0",
+      "size": 19295904,
+      "kind": "conda"
+    },
+    "vcruntime": {
+      "version": "14.44.35208",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/vc14_runtime-14.44.35208-h818238b_41.conda",
+      "sha256": "EC706FE9368B837FBD05AF4851F5EBEF12BEF8C471A273F4805F7AF788407317",
+      "size": 682908,
+      "kind": "conda"
+    },
+    "vcomp14": {
+      "version": "14.44.35208",
+      "url": "https://conda.anaconda.org/conda-forge/win-64/vcomp14-14.44.35208-h818238b_41.conda",
+      "sha256": "FA38E30D6EC5D48D559ACDECE81B0CDEE42B8376AFF270C542A5898BA7C46F49",
+      "size": 114028,
+      "kind": "conda"
+    },
+    "ffmpeg": {
+      "version": "9.1",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build-shared.zip",
+      "sha256": "D010A19B78D5EAE62DCA8D4C7F195ACD56DAE8ED6FB85F72821EDD9437DA2898",
+      "size": 104990867,
+      "kind": "zip"
+    },
+    "calibre": {
+      "version": "9.17.0",
+      "url": "https://download.calibre-ebook.com/9.17.0/calibre-64bit-9.17.0.msi",
+      "sha256": "A91EA9B26AF6CD057D8B193B86EDB66D1535F7C5CB0A106965FA74F8168A6BD5",
+      "size": 240201728,
+      "kind": "msi"
+    },
+    "weasyprint": {
+      "version": "70.0",
+      "url": "https://github.com/Kozea/WeasyPrint/releases/download/v70.0/weasyprint-windows-onedir.zip",
+      "sha256": "AB1151F210B4E6BB7AA7A79E91A67E8DDB760094C107BFDA55241B6AAEFE7D53",
+      "size": 32271073,
+      "kind": "zip"
+    },
+    "tesseract": {
+      "version": "5.4.0.20240606",
+      "url": "https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20240606/tesseract-ocr-w64-setup-5.4.0.20240606.exe",
+      "sha256": "C885FFF6998E0608BA4BB8AB51436E1C6775C2BAFC2559A19B423E18678B60C9",
+      "size": 50175248,
+      "kind": "nsis"
+    },
+    "whisper": {
+      "version": "b5454",
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5454/whisper-bin-x64.zip",
+      "sha256": "6BA69E3482D7826214F90A6A9C84CA07782AEC1E1D0C6A7C30C994FD5D816CCB",
+      "size": 8928640,
+      "kind": "zip"
+    },
+    "whisper-model": {
+      "version": "base",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.bin",
+      "sha256": "60ED5BC3DD14EEA856493D334349B405782DDCAF0028D4B5DF4088345FBA2EFE",
+      "size": 147951465,
+      "kind": "model"
+    },
+    "exiftool": {
+      "version": "13.60",
+      "url": "https://sourceforge.net/projects/exiftool/files/exiftool-13.60_64.zip/download",
+      "sha256": "548B1F4E0B713CD2A26824B34080C35DB4E2D2EDD166468EB38B1D55ADA90C2E",
+      "size": 11198064,
+      "kind": "zip"
+    },
+    "upscayl-bin": {
+      "version": "20251207",
+      "url": "https://github.com/upscayl/upscayl-ncnn/releases/download/20251207-174704/upscayl-bin-20251207-174704-windows.zip",
+      "sha256": "1F0F65C5D2ADE866555E2AC467D35952C35A47080A4060FE56A1AB028F67258A",
+      "size": 2421760,
+      "kind": "zip"
+    }
+  },
+  "platforms": {
+    "linux-x64": {
+      "components": {
+        "rhwp": {
+          "version": "0.8.7",
+          "url": "https://github.com/edwardkim/rhwp/releases/download/v0.8.7/rhwp-v0.8.7-linux-x86_64.tar.gz",
+          "sha256": "F1E541A25CFE76B6BC1DAF18BF9C1F9A5AC5E03E2C01B188DAAF54107214F631",
+          "size": 14678662,
+          "kind": "tar.gz"
+        },
+        "7zip": {
+          "version": "26.05",
+          "url": "https://github.com/ip7z/7zip/releases/download/26.05/7z2605-linux-x64.tar.xz",
+          "sha256": "22CF82FCC6EB7474F1D5BB4F02C0F8EBD573A718089D6833DC30F8350A3B232E",
+          "size": 1579976,
+          "kind": "tar.xz"
+        },
+        "pandoc": {
+          "version": "3.13",
+          "url": "https://github.com/jgm/pandoc/releases/download/3.13/pandoc-3.13-linux-amd64.tar.gz",
+          "sha256": "38AA33B325A2BC96A4C39409631212DB55702F564250BCDBEAD180B3BF646389",
+          "size": 36101020,
+          "kind": "tar.gz"
+        },
+        "ffmpeg": {
+          "version": "9.1",
+          "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-9.1.tar.xz",
+          "sha256": "1BAA4AB43583A6C9882E7C7E61ED3BF16F8F09254C9A4265D616C30FE1FDF173",
+          "size": 64532092,
+          "kind": "tar.xz"
+        },
+        "calibre": {
+          "version": "9.17.0",
+          "url": "https://download.calibre-ebook.com/9.17.0/calibre-9.17.0-x86_64.txz",
+          "sha256": "953E4512A6482848CD803C88B6D942E6AFCA65DC3B67C7D1353AE048D616DE53",
+          "size": 201590724,
+          "kind": "tar.xz"
+        },
+        "exiftool": {
+          "version": "13.60",
+          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
+          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
+          "size": 7941781,
+          "kind": "tar.gz"
+        },
+        "upscayl-bin": {
+          "version": "20251207",
+          "url": "https://github.com/upscayl/upscayl-ncnn/releases/download/20251207-174704/upscayl-bin-20251207-174704-linux.zip",
+          "sha256": "A9FAB3C770B62F2B7A35D8D6D61EB4E8B3AEF79128B665C919D080B85A2292F2",
+          "size": 3952825,
+          "kind": "zip"
+        }
+      }
+    },
+    "linux-arm64": {
+      "components": {
+        "rhwp": {
+          "version": "0.8.7",
+          "url": "https://github.com/edwardkim/rhwp/releases/download/v0.8.7/rhwp-v0.8.7-linux-aarch64.tar.gz",
+          "sha256": "C4A70F5ED11B99586EE89D1AC9069145D58A0831D00E87858BB01626E2EBF313",
+          "size": 13842675,
+          "kind": "tar.gz"
+        },
+        "7zip": {
+          "version": "26.05",
+          "url": "https://github.com/ip7z/7zip/releases/download/26.05/7z2605-linux-arm64.tar.xz",
+          "sha256": "0B71F6CFC34669B3BF69F2347EFD3429F77020665003A13B9CDC53B784270421",
+          "size": 1317128,
+          "kind": "tar.xz"
+        },
+        "pandoc": {
+          "version": "3.13",
+          "url": "https://github.com/jgm/pandoc/releases/download/3.13/pandoc-3.13-linux-arm64.tar.gz",
+          "sha256": "21E1D4BA09BD0B334590D204580FD4F6629B21BE4AB6A32B26CC98982E9E0C68",
+          "size": 38662042,
+          "kind": "tar.gz"
+        },
+        "ffmpeg": {
+          "version": "9.1",
+          "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-linuxarm64-gpl-9.1.tar.xz",
+          "sha256": "4D1269102E02FC809D6564C8C914B955E8210C7CDA4A0AE6ABAA8601A6388C0F",
+          "size": 54513760,
+          "kind": "tar.xz"
+        },
+        "calibre": {
+          "version": "9.17.0",
+          "url": "https://download.calibre-ebook.com/9.17.0/calibre-9.17.0-arm64.txz",
+          "sha256": "3C72BB26196F8339CFB0914224D824CCBACCBB635F0DF9C3A55540AE316199BD",
+          "size": 188047576,
+          "kind": "tar.xz"
+        },
+        "exiftool": {
+          "version": "13.60",
+          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
+          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
+          "size": 7941781,
+          "kind": "tar.gz"
+        }
+      }
+    },
+    "osx-x64": {
+      "components": {
+        "rhwp": {
+          "version": "0.8.7",
+          "url": "https://github.com/edwardkim/rhwp/releases/download/v0.8.7/rhwp-v0.8.7-macos-x86_64.tar.gz",
+          "sha256": "07B1A5EA570E410D1B52B4D848A94F00C64674E84004883C62EFAD7DAAB61DA4",
+          "size": 14156825,
+          "kind": "tar.gz"
+        },
+        "7zip": {
+          "version": "25.01",
+          "url": "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-mac.tar.xz",
+          "sha256": "26AA75BC262BB10BF0805617B95569C3035C2C590A99F7DB55C7E9607B2685E0",
+          "size": 1876264,
+          "kind": "tar.xz"
+        },
+        "pandoc": {
+          "version": "3.13",
+          "url": "https://github.com/jgm/pandoc/releases/download/3.13/pandoc-3.13-x86_64-macOS.zip",
+          "sha256": "1823278715AA405AAF21B59CDE5DC789346AA8D4FC307467F9A9EE84162BEDC5",
+          "size": 26891866,
+          "kind": "zip"
+        },
+        "calibre": {
+          "version": "9.17.0",
+          "url": "https://download.calibre-ebook.com/9.17.0/calibre-9.17.0.dmg",
+          "sha256": "FDAB4BD1400996C381845B7A95026F96BD9F68BFEC68CF3D49AFD458B4717842",
+          "size": 357816630,
+          "kind": "dmg",
+          "minimumMacOS": "14.0"
+        },
+        "libreoffice": {
+          "version": "26.2.6",
+          "url": "https://downloadarchive.documentfoundation.org/libreoffice/old/26.2.6.3/mac/x86_64/LibreOffice_26.2.6.3_MacOS_x86-64.dmg",
+          "sha256": "135B8A95B8133396D54BF8E726DBC0066145EFA0D785963FC3D4592ACBFCFE5B",
+          "size": 308308875,
+          "kind": "dmg"
+        },
+        "exiftool": {
+          "version": "13.60",
+          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
+          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
+          "size": 7941781,
+          "kind": "tar.gz"
+        },
+        "upscayl-bin": {
+          "version": "20251207",
+          "url": "https://github.com/upscayl/upscayl-ncnn/releases/download/20251207-174704/upscayl-bin-20251207-174704-macos.zip",
+          "sha256": "277419791281A56EAE0C739C70120B974D7267CF7C2DE8E86DC09798D4B314DB",
+          "size": 9338240,
+          "kind": "zip"
+        }
+      }
+    },
+    "osx-arm64": {
+      "components": {
+        "rhwp": {
+          "version": "0.8.7",
+          "url": "https://github.com/edwardkim/rhwp/releases/download/v0.8.7/rhwp-v0.8.7-macos-aarch64.tar.gz",
+          "sha256": "6ED46AA63F6D10C447842999F73ABC59CF9586C5645FEFC5E763BD6A6D43662D",
+          "size": 12941874,
+          "kind": "tar.gz"
+        },
+        "7zip": {
+          "version": "25.01",
+          "url": "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-mac.tar.xz",
+          "sha256": "26AA75BC262BB10BF0805617B95569C3035C2C590A99F7DB55C7E9607B2685E0",
+          "size": 1876264,
+          "kind": "tar.xz"
+        },
+        "pandoc": {
+          "version": "3.13",
+          "url": "https://github.com/jgm/pandoc/releases/download/3.13/pandoc-3.13-arm64-macOS.zip",
+          "sha256": "F436D18BEBBFB3DDD326597686DACAB9FAC5DC23BD060495020F35A28A43A7C3",
+          "size": 43148194,
+          "kind": "zip"
+        },
+        "calibre": {
+          "version": "9.17.0",
+          "url": "https://download.calibre-ebook.com/9.17.0/calibre-9.17.0.dmg",
+          "sha256": "FDAB4BD1400996C381845B7A95026F96BD9F68BFEC68CF3D49AFD458B4717842",
+          "size": 357816630,
+          "kind": "dmg",
+          "minimumMacOS": "14.0"
+        },
+        "libreoffice": {
+          "version": "26.2.6",
+          "url": "https://downloadarchive.documentfoundation.org/libreoffice/old/26.2.6.3/mac/aarch64/LibreOffice_26.2.6.3_MacOS_aarch64.dmg",
+          "sha256": "94BB3248DF074C225490A8A6D1D9DC87C7D6783DBB7A8E9F0D0C3D94348552AF",
+          "size": 297798926,
+          "kind": "dmg"
+        },
+        "exiftool": {
+          "version": "13.60",
+          "url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.60.tar.gz/download",
+          "sha256": "C8E3C42576F46D862E4CD9C192989776E7363931E890C95056BCD6293E83EA36",
+          "size": 7941781,
+          "kind": "tar.gz"
+        },
+        "upscayl-bin": {
+          "version": "20251207",
+          "url": "https://github.com/upscayl/upscayl-ncnn/releases/download/20251207-174704/upscayl-bin-20251207-174704-macos.zip",
+          "sha256": "277419791281A56EAE0C739C70120B974D7267CF7C2DE8E86DC09798D4B314DB",
+          "size": 9338240,
+          "kind": "zip"
+        }
+      }
+    }
+  }
+}
