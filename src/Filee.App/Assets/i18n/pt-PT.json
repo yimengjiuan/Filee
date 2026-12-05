@@ -1121,6 +1121,8 @@
   "compression.estimate_hint": "É uma estimativa: o tamanho real depende do conteúdo dos ficheiros.",
   "compression.estimate_hint_video": "É uma estimativa: o tamanho real de um vídeo depende muito da imagem (uma gravação de ecrã parada fica muito mais pequena).",
   "compression.remember": "Memorizar para esta predefinição",
+  "compression.target_size": "Comprimir para um tamanho",
+  "compression.target_size_hint": "As imagens ficam com aproximadamente este tamanho: a janela escolhe uma qualidade próxima, e a conversão mantém-no.",
   "pages.title": "Escolher páginas",
   "pages.file_of": "Ficheiro {0} de {1}",
   "pages.count": "Páginas deste PDF: {0}",

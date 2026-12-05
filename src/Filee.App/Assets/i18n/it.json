@@ -1105,6 +1105,8 @@
   "compression.estimate_hint": "È una stima: la dimensione reale dipende dal contenuto dei file.",
   "compression.estimate_hint_video": "È una stima: la dimensione reale di un video dipende molto dalle immagini (una registrazione dello schermo statica risulta molto più piccola).",
   "compression.remember": "Ricorda per questo preset",
+  "compression.target_size": "Comprimi a una dimensione",
+  "compression.target_size_hint": "Le immagini escono all'incirca a questa dimensione: la finestra sceglie una qualità vicina, e la conversione la mantiene.",
 "pages.title": "Scegli le pagine",
 "pages.file_of": "File {0} di {1}",
 "pages.count": "Pagine di questo PDF: {0}",

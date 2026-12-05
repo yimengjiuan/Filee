@@ -34,13 +34,28 @@
         </Grid>
       </Border>
       <!-- The preset editor's controls, for the kinds of file dropped. -->
-      <StackPanel x:Name="ImageQuality" IsVisible="{Binding ShowImage}">
-        <DockPanel>
-          <TextBlock DockPanel.Dock="Right" Text="{Binding Quality}" FontWeight="SemiBold" />
-          <TextBlock Classes="label" Text="{DynamicResource presets.quality}" />
-        </DockPanel>
-        <Slider x:Name="QualitySlider" Minimum="1" Maximum="100" Value="{Binding Quality}" TickFrequency="1" IsSnapToTickEnabled="True"
-                AutomationProperties.Name="{DynamicResource presets.quality}" />
+      <StackPanel x:Name="ImageQuality" IsVisible="{Binding ShowImage}" Spacing="6">
+        <StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Quality}" FontWeight="SemiBold" />
+            <TextBlock Classes="label" Text="{DynamicResource presets.quality}" />
+          </DockPanel>
+          <Slider x:Name="QualitySlider" Minimum="1" Maximum="100" Value="{Binding Quality}" TickFrequency="1" IsSnapToTickEnabled="True"
+                  IsEnabled="{Binding !UseTargetSize}"
+                  AutomationProperties.Name="{DynamicResource presets.quality}" />
+        </StackPanel>
+        <!-- Or a size to come out at: the box, the unit and the hint the preset editor's size limit has. -->
+        <CheckBox x:Name="UseTargetSize" Content="{DynamicResource compression.target_size}" IsChecked="{Binding UseTargetSize}"
+                  ToolTip.Tip="{DynamicResource compression.target_size_hint}" AutomationProperties.Name="{DynamicResource compression.target_size}" />
+        <Grid IsVisible="{Binding UseTargetSize}" ColumnDefinitions="*,8,Auto" ColumnSpacing="0">
+          <NumericUpDown x:Name="TargetSize" Value="{Binding TargetSize}" Minimum="0" Maximum="{Binding TargetMaximum}"
+                         Increment="{Binding TargetIncrement}" FormatString="{Binding TargetFormat}"
+                         ToolTip.Tip="{DynamicResource compression.target_size_hint}" AutomationProperties.Name="{DynamicResource compression.target_size}" />
+          <ComboBox Grid.Column="2" x:Name="TargetUnit" ItemsSource="{Binding TargetUnits}" SelectedItem="{Binding TargetUnit}"
+                    AutomationProperties.Name="{DynamicResource presets.size_unit}" />
+        </Grid>
+        <TextBlock Classes="caption" TextWrapping="Wrap" Text="{DynamicResource compression.target_size_hint}"
+                   IsVisible="{Binding UseTargetSize}" />
       </StackPanel>
       <Grid IsVisible="{Binding ShowVideo}">
         <StackPanel>

@@ -1121,6 +1121,8 @@
   "compression.estimate_hint": "예상치예요. 실제 크기는 파일 내용에 따라 달라져요.",
   "compression.estimate_hint_video": "예상치예요. 동영상의 실제 크기는 화면에 따라 크게 달라져요(움직임이 없는 화면 녹화는 훨씬 작아져요).",
   "compression.remember": "이 프리셋에 기억",
+  "compression.target_size": "지정 크기로 압축",
+  "compression.target_size_hint": "그림은 이 크기에 가깝게 나와요. 창이 가까운 품질을 고르고, 변환할 때에도 그 크기 안으로 맞춰져요.",
   "pages.title": "페이지 선택",
   "pages.file_of": "파일 {0}/{1}",
   "pages.count": "이 PDF의 페이지 수: {0}",

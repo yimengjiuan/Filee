@@ -1106,6 +1106,8 @@
   "compression.estimate_hint": "Bu bir tahmindir: gerçek boyut dosyaların içeriğine bağlıdır.",
   "compression.estimate_hint_video": "Bu bir tahmindir: bir videonun gerçek boyutu büyük ölçüde görüntüsüne bağlıdır (hareketsiz bir ekran kaydı çok daha küçük olur).",
   "compression.remember": "Bu ön ayar için hatırla",
+  "compression.target_size": "Bir boyuta sıkıştır",
+  "compression.target_size_hint": "Resimler yaklaşık bu boyutta çıkar: pencere yakın bir kalite seçer ve dönüştürürken boyut korunur.",
   "pages.title": "Sayfaları seçin",
   "pages.file_of": "Dosya {0}/{1}",
   "pages.count": "Bu PDF'deki sayfa sayısı: {0}",

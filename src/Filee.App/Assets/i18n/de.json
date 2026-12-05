@@ -1106,6 +1106,8 @@
   "compression.estimate_hint": "Eine Schätzung: Die tatsächliche Größe hängt vom Inhalt der Dateien ab.",
   "compression.estimate_hint_video": "Eine Schätzung: Die tatsächliche Größe eines Videos hängt stark vom Bild ab (eine ruhige Bildschirmaufnahme wird viel kleiner).",
   "compression.remember": "Für diese Vorlage merken",
+  "compression.target_size": "Auf eine Größe komprimieren",
+  "compression.target_size_hint": "Die Bilder kommen ungefähr auf diese Größe: das Fenster sucht die passende Qualität, und beim Konvertieren wird die Größe gehalten.",
   "pages.title": "Seiten auswählen",
   "pages.file_of": "Datei {0} von {1}",
   "pages.count": "Seiten in dieser PDF: {0}",

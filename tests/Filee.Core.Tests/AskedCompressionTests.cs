@@ -142,6 +142,22 @@ public class AskedCompressionTests
     [Fact]
     public void Asking_survives_a_clone() => Assert.True(BuiltIn("compress-pdf").Clone().AskCompression);
 
+    /// <summary>A size the window chose goes into the copy's picture limit; without one, the preset's own stays.</summary>
+    [Fact]
+    public void A_target_size_is_applied_and_no_target_keeps_the_preset_limit()
+    {
+        var preset = BuiltIn("compress-image");
+        Assert.Equal(0, preset.Image.MaxSizeMb);
+
+        var asked = AskedCompression.Apply(preset, new CompressionChoice(55, MediaQuality.High, 96, PdfCompression.Screen, 2.5));
+        Assert.Equal(2.5, asked.Image.MaxSizeMb);
+        Assert.Equal(0, preset.Image.MaxSizeMb);
+
+        // No target in the choice: the limit the preset already has is kept, as it always was.
+        preset.Image.MaxSizeMb = 10;
+        Assert.Equal(10, AskedCompression.Apply(preset, new CompressionChoice(55, MediaQuality.High, 96, PdfCompression.Screen)).Image.MaxSizeMb);
+    }
+
     [Fact]
     public void Media_bytes_are_bitrate_times_length_with_room_for_the_container()
     {

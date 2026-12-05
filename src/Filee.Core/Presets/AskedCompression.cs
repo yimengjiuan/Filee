@@ -22,7 +22,9 @@ public enum CompressionKind
 
 /// <summary>The settings the window chose; only the ones of the kinds dropped matter.</summary>
 /// <param name="AudioBitrateKbps">0 for the bitrate the quality picks, as in the preset editor.</param>
-public sealed record CompressionChoice(int ImageQuality, MediaQuality VideoQuality, int AudioBitrateKbps, PdfCompression Pdf)
+/// <param name="ImageMaxSizeMb">The size in MB the pictures are compressed to, 0 to keep the preset's own limit.</param>
+public sealed record CompressionChoice(int ImageQuality, MediaQuality VideoQuality, int AudioBitrateKbps, PdfCompression Pdf,
+    double ImageMaxSizeMb = 0)
 {
     /// <summary>The preset's own settings: what the window starts with.</summary>
     public static CompressionChoice Of(Preset preset) =>
@@ -81,6 +83,8 @@ public static class AskedCompression
     {
         var copy = preset.Clone();
         copy.Image.Quality = Math.Clamp(choice.ImageQuality, 1, 100);
+        if (choice.ImageMaxSizeMb > 0)
+            copy.Image.MaxSizeMb = choice.ImageMaxSizeMb;
         copy.Media.Quality = choice.VideoQuality;
         copy.Media.AudioBitrateKbps = Math.Max(0, choice.AudioBitrateKbps);
         copy.Pdf.Compression = choice.Pdf;

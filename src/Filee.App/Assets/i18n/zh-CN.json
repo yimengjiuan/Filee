@@ -1121,6 +1121,8 @@
   "compression.estimate_hint": "这是估计值，实际大小取决于文件内容。",
   "compression.estimate_hint_video": "这是估计值，视频的实际大小很大程度上取决于画面（静止的屏幕录制会小得多）。",
   "compression.remember": "为此预设记住",
+  "compression.target_size": "压缩至指定大小",
+  "compression.target_size_hint": "图片会压缩到接近该大小：窗口自动选择合适的质量，转换时也会保持在该大小以内。",
   "pages.title": "选择页面",
   "pages.file_of": "第 {0} 个文件，共 {1} 个",
   "pages.count": "此 PDF 的页数：{0}",
