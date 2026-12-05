@@ -141,7 +141,7 @@ public class PdfGrayscaleTests(EngineFixture fx) : IClassFixture<EngineFixture>
 
         var file = Assert.Single(job.Files);
         Assert.Equal(FileState.Failed, file.State);
-        Assert.Contains(PdfDocumentReader.PasswordProtected().Message, file.ErrorDetail);
+        Assert.Contains("password-protected", file.ErrorDetail);
     }
 
     [Fact]

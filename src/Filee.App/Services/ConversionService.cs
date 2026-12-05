@@ -77,6 +77,12 @@ public sealed class ConversionService
     /// </summary>
     public Func<ArchivePasswordRequest, CancellationToken, Task<string?>>? AskArchivePassword { get; set; }
 
+    /// <summary>
+    /// Asks for the password of an encrypted PDF or Word document in a job the user started, like the archive's.
+    /// Watched folders don't ask: no one may be at the computer, so such a file fails as before.
+    /// </summary>
+    public Func<DocumentPasswordRequest, CancellationToken, Task<string?>>? AskDocumentPassword { get; set; }
+
     /// <summary>Raised (UI thread) when a job the user started finished: any job but a watched folder's.</summary>
     public event EventHandler? UserJobFinished;
 
@@ -123,7 +129,7 @@ public sealed class ConversionService
             preset = Filee.Core.Platform.ShortcutFolders.Shared.Apply(preset, files);
         }
         var folders = files.Where(Directory.Exists).ToHashSet(Filee.Core.Platform.FileSystemPaths.Comparer);
-        var job = _queue.Enqueue(files, preset, _loc.DisplayName(preset), fetcher, folders, AskArchivePassword);
+        var job = _queue.Enqueue(files, preset, _loc.DisplayName(preset), fetcher, folders, AskArchivePassword, AskDocumentPassword);
         if (toClipboard)
         {
             _clipboardJobs[job.Id] = 0;

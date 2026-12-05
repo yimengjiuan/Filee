@@ -104,4 +104,7 @@ public static class EngineRegistry
     /// <summary>The engine that joins videos, audio files and pictures into one (FFmpeg).</summary>
     public static IMediaJoiner? FindMediaJoiner(IEnumerable<IConverter> converters) =>
         converters.OfType<IMediaJoiner>().FirstOrDefault();
+
+    /// <summary>The engine that opens password-protected PDF and Word (Office) documents for the job queue.</summary>
+    public static IDocumentUnlocker CreateDocumentUnlocker() => new Office.DocumentUnlocker();
 }

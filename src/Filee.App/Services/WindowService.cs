@@ -231,6 +231,7 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
     }
 
     private readonly SemaphoreSlim _askArchivePassword = new(1, 1);
+    private readonly SemaphoreSlim _askDocumentPassword = new(1, 1);
 
     internal AskArchivePasswordWindow? AskArchivePassword { get; private set; }
 
@@ -264,6 +265,41 @@ public sealed class WindowService(ILocalizer loc, IServiceProvider services, Mem
         finally
         {
             _askArchivePassword.Release();
+        }
+    }
+
+    internal AskDocumentPasswordWindow? AskDocumentPassword { get; private set; }
+
+    /// <summary>
+    /// Asks for the password of an encrypted PDF or Word document, from a job's thread. One window at a time: jobs
+    /// that ask together wait their turn. Null when cancelled, or when the job is cancelled meanwhile.
+    /// </summary>
+    public async Task<string?> AskDocumentPasswordAsync(DocumentPasswordRequest request, CancellationToken cancellationToken)
+    {
+        await _askDocumentPassword.WaitAsync(cancellationToken);
+        try
+        {
+            return await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(async () =>
+            {
+                var dialog = new AskDocumentPasswordWindow(request.DocumentPath, request.WrongPassword);
+                PrepareWindow(dialog);
+                var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                dialog.Closed += (_, _) =>
+                {
+                    if (AskDocumentPassword == dialog) AskDocumentPassword = null;
+                    closed.TrySetResult();
+                };
+                await using var cancel = cancellationToken.Register(() => Avalonia.Threading.Dispatcher.UIThread.Post(dialog.Close));
+                AskDocumentPassword = dialog;
+                dialog.Show();
+                dialog.Activate();
+                await closed.Task;
+                return cancellationToken.IsCancellationRequested ? null : dialog.Result;
+            });
+        }
+        finally
+        {
+            _askDocumentPassword.Release();
         }
     }
 

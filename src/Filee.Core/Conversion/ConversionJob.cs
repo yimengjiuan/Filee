@@ -139,6 +139,22 @@ public sealed class ConversionJob
 
     /// <summary>Lets one archive of the job at a time ask for its password and try it.</summary>
     internal SemaphoreSlim ArchivePasswordGate { get; } = new(1, 1);
+
+    /// <summary>
+    /// Asks for the password of an encrypted PDF or Word (Office) document while the job runs; null (or an empty
+    /// answer) gives up and the file fails as before. Null for a job nobody can be asked about (the command line,
+    /// watched folders).
+    /// </summary>
+    public Func<DocumentPasswordRequest, CancellationToken, Task<string?>>? AskDocumentPassword { get; init; }
+
+    /// <summary>
+    /// The document password tried first: the last one that opened a document of this job, so a batch with one
+    /// password asks once. In memory only.
+    /// </summary>
+    public DocumentPassword? DocumentPassword { get; set; }
+
+    /// <summary>Lets one document of the job at a time ask for its password and try it.</summary>
+    internal SemaphoreSlim DocumentPasswordGate { get; } = new(1, 1);
     public IReadOnlyList<FileResult> Files { get; }
     public JobState State { get; internal set; } = JobState.Queued;
 

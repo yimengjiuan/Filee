@@ -58,6 +58,7 @@ public static class AppHost
             EngineRegistry.FindFileCombiner(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
             EngineRegistry.FindTiffMerger(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
             EngineRegistry.FindMediaJoiner(sp.GetRequiredService<IReadOnlyList<IConverter>>()),
+            EngineRegistry.CreateDocumentUnlocker(),
             sp.GetRequiredService<IPlatformServices>().MoveToTrash));
 
         // Files dragged from a browser with only an address are downloaded without the browser's cookies.

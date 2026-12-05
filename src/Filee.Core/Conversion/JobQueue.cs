@@ -19,6 +19,7 @@ public sealed partial class JobQueue : IAsyncDisposable
     private readonly IFileCombiner? _combiner;
     private readonly ITiffMerger? _tiffMerger;
     private readonly IMediaJoiner? _mediaJoiner;
+    private readonly IDocumentUnlocker? _documentUnlocker;
     private readonly ILogger _log;
     private readonly Channel<ConversionJob> _channel = Channel.CreateUnbounded<ConversionJob>();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _engineGates = new();
@@ -41,12 +42,14 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// <param name="combiner">Used by "Compress into one archive" presets (<see cref="ArchiveOptions.CombineIntoOne"/>).</param>
     /// <param name="tiffMerger">Used by multi-page TIFF presets (<see cref="ImageOptions.MultiPageTiff"/>).</param>
     /// <param name="mediaJoiner">Used by "Merge videos", "Merge audio" and "Video from images" (<see cref="Preset.JoinsIntoOneMedia"/>).</param>
+    /// <param name="documentUnlocker">Unlocks password-protected PDF and Word documents with a password; null fails such a file.</param>
     /// <param name="moveToTrash">
     /// Moves a file to the Recycle Bin / Trash for <see cref="OutputRule.ReplaceOriginal"/>: null when it worked, else
     /// why not. Without it originals are always kept.
     /// </param>
     public JobQueue(ConverterCatalog catalog, IPdfMerger? pdfMerger = null, ILogger<JobQueue>? log = null, IFileCombiner? combiner = null,
-        ITiffMerger? tiffMerger = null, IMediaJoiner? mediaJoiner = null, Func<string, Platform.TrashRefusal?>? moveToTrash = null)
+        ITiffMerger? tiffMerger = null, IMediaJoiner? mediaJoiner = null, IDocumentUnlocker? documentUnlocker = null,
+        Func<string, Platform.TrashRefusal?>? moveToTrash = null)
     {
         _moveToTrash = moveToTrash;
         _catalog = catalog;
@@ -54,6 +57,7 @@ public sealed partial class JobQueue : IAsyncDisposable
         _combiner = combiner;
         _tiffMerger = tiffMerger;
         _mediaJoiner = mediaJoiner;
+        _documentUnlocker = documentUnlocker;
         _log = log ?? (ILogger)NullLogger.Instance;
         _worker = Task.Run(WorkLoopAsync);
     }
@@ -70,10 +74,16 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// <summary>Adds a job to the queue and returns it immediately.</summary>
     /// <param name="fetcher">Saves sources that aren't files yet (files from a browser) when the job runs.</param>
     /// <param name="askArchivePassword">Asks for the password of an encrypted archive (#1791); null fails such a file.</param>
+    /// <param name="askDocumentPassword">Asks for the password of an encrypted PDF or Word document; null fails such a file.</param>
     public ConversionJob Enqueue(IReadOnlyList<string> sources, Preset preset, string presetDisplayName, ISourceFetcher? fetcher = null,
-        IReadOnlySet<string>? folderSources = null, Func<ArchivePasswordRequest, CancellationToken, Task<string?>>? askArchivePassword = null)
+        IReadOnlySet<string>? folderSources = null, Func<ArchivePasswordRequest, CancellationToken, Task<string?>>? askArchivePassword = null,
+        Func<DocumentPasswordRequest, CancellationToken, Task<string?>>? askDocumentPassword = null)
     {
-        var job = new ConversionJob(sources, preset, presetDisplayName, fetcher, folderSources) { AskArchivePassword = askArchivePassword };
+        var job = new ConversionJob(sources, preset, presetDisplayName, fetcher, folderSources)
+        {
+            AskArchivePassword = askArchivePassword,
+            AskDocumentPassword = askDocumentPassword,
+        };
         Interlocked.Increment(ref _busy); // until the worker is done with it
         lock (_live)
             _live.Add(job);
@@ -172,8 +182,9 @@ public sealed partial class JobQueue : IAsyncDisposable
             }
             TryDelete(workDir);
             Release(job);
-            // Kept only while the conversion runs (#1791): the finished job stays listed, the password doesn't.
+            // Kept only while the conversion runs (#1791): the finished job stays listed, the passwords don't.
             job.ArchivePassword = null;
+            job.DocumentPassword = null;
         }
 
         Notify(job);
@@ -1014,7 +1025,13 @@ public sealed partial class JobQueue : IAsyncDisposable
 
         try
         {
-            IReadOnlyList<string> inputs = [file.SourcePath];
+            // An encrypted PDF or Word document: the password is asked for like an archive's (#1791) and the document
+            // is unlocked into the work directory before anything plans with it. The copy converts; the original
+            // stays the file the rest of the job hears about (its name, dates, "Replace the original", the Trash).
+            var unlocked = await UnlockedPathAsync(job, file, source.Id, workDir, ct);
+            if (unlocked is null)
+                return []; // cancelled while the window was open: the file is cancelled, not converted
+            IReadOnlyList<string> inputs = [unlocked];
             // "Save as ZIP": the last step writes into the work folder and the files are packed into one ZIP afterwards.
             var zipResult = finalOutput && runWith.Output.ZipResult;
             // Captions, then translated (#1743): Whisper's own files, kept when the translation can't run or when
@@ -1290,6 +1307,66 @@ public sealed partial class JobQueue : IAsyncDisposable
     /// <summary>The translator can't run here (no local AI, or no model in it): captions are then kept untranslated.</summary>
     private static bool CaptionTranslationUnavailable(string errorKey) =>
         errorKey is "error.translation_needs_engine" or "engines.package.translator.no_model";
+
+    /// <summary>
+    /// An encrypted PDF or Word document is unlocked into the work directory before its route is planned. The
+    /// password is asked for like an archive's (#1791): the one that opened a document of this job is tried first, a
+    /// wrong one is asked for again, one document of the job asks at a time. Null when the job was cancelled while
+    /// the window was open: the file is cancelled, not failed. Without an unlocker, or a window to ask in (the
+    /// command line, watched folders), a locked file fails when its route tries to read it, like before.
+    /// </summary>
+    private async Task<string?> UnlockedPathAsync(ConversionJob job, FileResult file, string format, string workDir, CancellationToken ct)
+    {
+        if (_documentUnlocker is not { } unlocker || !unlocker.CanUnlock(file.SourcePath, format))
+            return file.SourcePath;
+        var password = job.DocumentPassword;
+        try
+        {
+            while (true)
+            {
+                string unlocked;
+                try
+                {
+                    unlocked = await unlocker.UnlockAsync(file.SourcePath, format, password?.Value, workDir, ct);
+                }
+                catch (DocumentPasswordException ex) when (job.AskDocumentPassword is not null)
+                {
+                    // One document of the job at a time: the files running beside it wait and then try the password
+                    // that worked, instead of all asking at once.
+                    await job.DocumentPasswordGate.WaitAsync(ct);
+                    try
+                    {
+                        if (job.DocumentPassword is { } known && known != password)
+                        {
+                            password = known; // found by another document of the job meanwhile
+                            continue;
+                        }
+                        var answer = await job.AskDocumentPassword(new DocumentPasswordRequest(file.SourcePath, ex.WrongPassword), ct);
+                        // Cancelled while the window was open: the file is cancelled, not "password-protected".
+                        ct.ThrowIfCancellationRequested();
+                        if (string.IsNullOrEmpty(answer))
+                            throw;
+                        // The files running beside it try it as soon as the gate frees (a wrong one asks again).
+                        job.DocumentPassword = password = new DocumentPassword(answer);
+                    }
+                    finally
+                    {
+                        job.DocumentPasswordGate.Release();
+                    }
+                    continue;
+                }
+                // The next encrypted document of this job tries it first.
+                job.DocumentPassword = password;
+                return unlocked;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            file.State = FileState.Cancelled;
+            Notify(job);
+            return null;
+        }
+    }
 
     /// <summary>
     /// Whisper's untranslated captions as results: copied to names of the output rule, or, for a ZIP

@@ -52,6 +52,7 @@ internal sealed class CliHost : IAsyncDisposable
         var catalog = new ConverterCatalog(converters) { Priority = store.Settings.EnginePriority };
         var queue = new JobQueue(catalog, EngineRegistry.FindPdfMerger(converters), combiner: EngineRegistry.FindFileCombiner(converters),
             tiffMerger: EngineRegistry.FindTiffMerger(converters), mediaJoiner: EngineRegistry.FindMediaJoiner(converters),
+            documentUnlocker: EngineRegistry.CreateDocumentUnlocker(),
             moveToTrash: Trash());
         return new CliHost(store, catalog, queue, engines);
     }
