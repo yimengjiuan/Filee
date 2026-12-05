@@ -1,0 +1,33 @@
+# Publishes the artifacts of a finished "Local build" run as a GitHub Release,
+# so the files can be downloaded from the Releases page without downloading the
+# whole artifact zip first.
+name: Release from run
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'The run id of a finished "Local build (win-x64)" run'
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" --dir out
+      - name: Create the release with the installer and portable zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          files=(out/Filee-win-x64/*)
+          first="${files[0]}"
+          version="$(basename "$first" | sed -E 's/^Filee-([0-9.]+)-win-.*/\1/')"
+          tag="ci-$version-$(date +%Y%m%d%H%M)"
+          gh release create "$tag" "${files[@]}" \
+            --repo "${{ github.repository }}" \
+            --title "Filee $version (CI build)" \
+            --notes "Installer and portable zip from the [local build run](https://github.com/${{ github.repository }}/actions/runs/${{ inputs.run_id }})."
