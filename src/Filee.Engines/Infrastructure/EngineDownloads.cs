@@ -69,6 +69,8 @@ public static class EngineDownloads
         new("whisper", ["whisper", "whisper-model"], 156_880_105, ["whisper"]),
         // The Metadata tool reads with it and its conversions write with it (Filee.Engines.Metadata).
         new("exiftool", ["exiftool"], 30_000_000, ["exiftool"]),
+        // Windows only: the zip holds the official 1.2.2 amd64 and 386 exes, already named for the engine's layout.
+        .. (OperatingSystem.IsWindows() ? [new EnginePackage("payload-dumper-go", ["payload-dumper-go"], 9_500_000, ["payload"])] : Array.Empty<EnginePackage>()),
     ];
 
     /// <summary>Total download size of a package in bytes.</summary>
@@ -148,7 +150,8 @@ public static class EngineDownloads
     /// e-mails become PDFs, so it is the user's choice (#1403).
     /// </summary>
     public static bool IsSuggested(EnginePackage package) =>
-        CanDownload(package) && DownloadSize(package) < SuggestLimit && package.Id is not ("ghostscript" or "tesseract" or "upscayl-bin" or "weasyprint");
+        CanDownload(package) && DownloadSize(package) < SuggestLimit
+        && package.Id is not ("ghostscript" or "tesseract" or "upscayl-bin" or "weasyprint" or "payload-dumper-go");
 
     /// <param name="macOSVersion">The running macOS; downloads whose minimumMacOS is newer are left out. Null keeps all.</param>
     public static IReadOnlyDictionary<string, EngineComponent> ComponentsForRuntime(string runtimeIdentifier, Version? macOSVersion = null)

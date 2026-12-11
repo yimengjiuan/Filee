@@ -1947,6 +1947,8 @@
   "error.upscale_failed": "画质提升失败：{0}",
   "engines.package.upscayl-bin.name": "Upscayl（AI 图像超分辨率放大）",
   "engines.package.upscayl-bin.description": "使用本地 NCNN 模型实现最高 4 倍的 AI 图像放大与超分辨率。\n模型在首次使用时下载。",
+  "engines.package.payload-dumper-go.name": "payload-dumper-go（安卓 OTA payload）",
+  "engines.package.payload-dumper-go.description": "把安卓 OTA 的 payload.bin 解包为分区镜像文件夹（boot.img、system.img 等）。",
   "error.upscale_needs_engine": "请在“设置 → 转换引擎”中安装 Upscayl 以使用 AI 放大功能。",
   "error.grayscale_needs_ghostscript": "要把 PDF 转为灰度，请在 设置 → 转换引擎 中安装 Ghostscript。",
   "error.upscale_needs_vulkan": "放大图像需要支持 Vulkan 的显卡 (GPU)。",

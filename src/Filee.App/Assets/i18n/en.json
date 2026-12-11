@@ -1947,6 +1947,8 @@
   "error.upscale_failed": "Upscaling failed: {0}",
   "engines.package.upscayl-bin.name": "Upscayl (AI image upscaler)",
   "engines.package.upscayl-bin.description": "AI image upscaling and super-resolution up to 4× with local NCNN models.\nModels download the first time they are used.",
+  "engines.package.payload-dumper-go.name": "payload-dumper-go (Android OTA payload)",
+  "engines.package.payload-dumper-go.description": "Unpacks Android OTA payload.bin files into a folder of partition images (boot.img, system.img, …).",
   "error.upscale_needs_engine": "Install Upscayl in Settings → Engines to use AI upscaling.",
   "error.grayscale_needs_ghostscript": "Install Ghostscript in Settings → Engines to turn PDFs grayscale.",
   "error.upscale_needs_vulkan": "Upscaling requires a Vulkan-compatible graphics card (GPU).",

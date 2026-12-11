@@ -2122,9 +2122,10 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
 **Extract** (`payload → folder`, engine `payload`, the Developer field): an Android OTA `payload.bin` (extension
 `.bin` or `.payload`) is unpacked into a folder of partition images (`boot.img`, `system.img`, …) with Filee's own
 copy of payload-dumper-go (`engines/payload-dumper-go`, Apache-2.0, `Archives/PayloadDumperConverter.cs`), never a
-copy installed on the PC. The extracted images convert like any other file (`.img` goes to 7-Zip). The unpacking runs
-as a separate process; a file that is not a payload fails with a clear message, since `.bin` also names disc images
-and firmware dumps.
+copy installed on the PC. The official 1.2.2 binaries (amd64 and 386, one zip) are pinned in `engines.json` and
+offered as a download in Settings → Engines. The extracted images convert like any other file (`.img` goes to 7-Zip).
+The unpacking runs as a separate process; a file that is not a payload fails with a clear message, since `.bin` also
+names disc images and firmware dumps.
 
 ## ISO images
 

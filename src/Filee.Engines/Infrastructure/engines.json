@@ -119,6 +119,13 @@
       "sha256": "1F0F65C5D2ADE866555E2AC467D35952C35A47080A4060FE56A1AB028F67258A",
       "size": 2421760,
       "kind": "zip"
+    },
+    "payload-dumper-go": {
+      "version": "1.2.2",
+      "url": "https://github.com/yimengjiuan/Filee/releases/download/engine-payload-dumper-go-1.2.2/payload-dumper-go-1.2.2-windows.zip",
+      "sha256": "7DBCE09273B55925A801F3A5A08D2EC4435B8AF4AE1CBD4710139D504ADD6B0A",
+      "size": 3638678,
+      "kind": "zip"
     }
   },
   "platforms": {
