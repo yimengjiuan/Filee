@@ -2117,6 +2117,15 @@ bundled with the installer), never a 7-Zip installed on the PC. It runs as a sep
 - Tests (`ArchiveTests.cs`) build ALZ, EGG and lzip files in code (`ArchiveBuilders.cs`, with bzip2 and LZMA streams
   written by 7-Zip) and skip the 7-Zip parts when `engines/7zip` is missing.
 
+## Android OTA payloads
+
+**Extract** (`payload → folder`, engine `payload`, the Developer field): an Android OTA `payload.bin` (extension
+`.bin` or `.payload`) is unpacked into a folder of partition images (`boot.img`, `system.img`, …) with Filee's own
+copy of payload-dumper-go (`engines/payload-dumper-go`, Apache-2.0, `Archives/PayloadDumperConverter.cs`), never a
+copy installed on the PC. The extracted images convert like any other file (`.img` goes to 7-Zip). The unpacking runs
+as a separate process; a file that is not a payload fails with a clear message, since `.bin` also names disc images
+and firmware dumps.
+
 ## ISO images
 
 A dropped folder opens a small **Folders** donut with **ISO image**. Each selected folder creates a separate ISO,

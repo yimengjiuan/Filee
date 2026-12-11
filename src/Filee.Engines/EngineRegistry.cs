@@ -55,6 +55,7 @@ public static class EngineRegistry
         new HwpxConverter(loggers?.CreateLogger<HwpxConverter>()),
         new Translation.TranslatorConverter(loggers?.CreateLogger<Translation.TranslatorConverter>()),
         new ArchiveConverter(loggers?.CreateLogger<ArchiveConverter>()),
+        new PayloadDumperConverter(),
         new VectorConverter(),
         new Palettes.PaletteConverter(),
         new IcnsConverter(),

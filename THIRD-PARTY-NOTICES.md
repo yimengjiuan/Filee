@@ -59,6 +59,7 @@ Bundled with the installer:
 |---|---|---|
 | rhwp | MIT | https://github.com/edwardkim/rhwp |
 | 7-Zip (console: `7z.exe`, `7z.dll`) | GNU LGPL-2.1-or-later; parts of `7z.dll`: LGPL with the unRAR license restriction, BSD-3-Clause, BSD-2-Clause | https://www.7-zip.org |
+| payload-dumper-go (console: `payload-dumper-go-64.exe`, `payload-dumper-go-32.exe`) | Apache-2.0 | https://github.com/ssut/payload-dumper-go |
 | Microsoft Visual C++ Redistributable (Windows: next to `Filee.exe` and `rhwp.exe`, conda-forge `vc14_runtime`) | Microsoft Visual C++ Redistributable license | https://github.com/conda-forge/vc-feedstock |
 
 The Linux packages contain an rhwp built by Filee's CI from the unmodified source of the same release (tag `v0.8.7`,
@@ -75,6 +76,9 @@ Filee's CI from the unmodified source the package was built from (commit `405b17
 decompression code in `7z.dll` is under the unRAR license restriction: it may be used to unpack RAR archives, but not
 to develop a RAR (WinRAR) compatible archiver or to re-create the RAR compression algorithm. Filee only reads RAR
 files. Source code: https://github.com/ip7z/7zip.
+
+payload-dumper-go is Copyright (C) ssut and contributors, under Apache-2.0 (its `LICENSE` is next to it,
+`engines/payload-dumper-go`). Source code: https://github.com/ssut/payload-dumper-go.
 
 Downloaded from their official release pages when the user chooses to install them
 (pinned in `src/Filee.Engines/Infrastructure/engines.json`):

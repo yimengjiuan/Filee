@@ -308,6 +308,8 @@
   "engine.geo.description": "地理空間向量資料 GeoJSON、KML、KMZ、GPX、Shapefile 和 CSV（經緯度或 WKT）互相轉換。\n結果為 WGS 84 經緯度，Shapefile 的投影座標系統（UTM、Web 麥卡托、蘭伯特、阿爾伯斯）會被轉換。",
   "engine.archive.name": "Archives (7-Zip)",
   "engine.archive.description": "解壓縮 ZIP、7Z、RAR、TAR、ISO 等，並打包為 ZIP、7Z 或 TAR.GZ（7-Zip）。",
+  "engine.payload.name": "Android payload (payload-dumper-go)",
+  "engine.payload.description": "把安卓 OTA 的 payload.bin 解包為分區映像資料夾（boot.img、system.img 等）。",
   "engine.ebook.name": "E-books (built-in)",
   "engine.ebook.description": "EPUB、MOBI、AZW3、FB2 和漫畫（CBZ、CBR）轉為 PDF、EPUB、DOCX 和文字。\n也能把文件轉為 EPUB、把 EPUB 轉為 Kobo 用的 KEPUB、把 PDF 轉為 CBZ。",
   "engine.subtitle.name": "Subtitles (built-in)",

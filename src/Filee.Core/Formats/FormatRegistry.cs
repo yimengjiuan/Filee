@@ -404,6 +404,9 @@ public static class FormatRegistry
         new("iso", "ISO", FormatCategory.Archive, ["iso"]),
         new("img", "IMG", FormatCategory.Archive, ["img"], Writable: false),
         new("cue", "CUE (BIN/CUE disc image)", FormatCategory.Archive, ["cue"], Writable: false),
+        // Android OTA payload (payload.bin): the partition images (boot.img, ...) payload-dumper-go unpacks. ".bin"
+        // also names disc images and firmware dumps, which the engine refuses with a clear error.
+        new("payload", "Android OTA payload", FormatCategory.Archive, ["payload", "bin"], Writable: false),
         new("lha", "LHA", FormatCategory.Archive, ["lha", "lzh"], Writable: false),
         new("arj", "ARJ", FormatCategory.Archive, ["arj"], Writable: false),
         new("alz", "ALZ", FormatCategory.Archive, ["alz"], Writable: false),
