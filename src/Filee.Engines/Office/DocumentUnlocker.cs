@@ -13,6 +13,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
 using Filee.Core.Conversion;
+using Filee.Engines.Pdf;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
 using UglyToad.PdfPig.Exceptions;
@@ -66,7 +67,8 @@ public sealed class DocumentUnlocker : IDocumentUnlocker
             {
                 for (var i = 0; i < source.PageCount; i++)
                     decrypted.AddPage(source.Pages[i]);
-                decrypted.Save(copy);
+                // SaveDated writes the file's dates in the Gregorian calendar, as every other PDF save here does.
+                PdfSharpConverter.SaveDated(decrypted, copy);
             }
             return copy;
         }
