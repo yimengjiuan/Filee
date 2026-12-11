@@ -87,10 +87,10 @@ public sealed class DocumentUnlocker : IDocumentUnlocker
 
     private static string UnlockOoxml(string path, string? password, string workDirectory)
     {
-        CompoundFile ole;
+        OleCompoundFile ole;
         try
         {
-            ole = new CompoundFile(path);
+            ole = new OleCompoundFile(path);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
@@ -252,7 +252,7 @@ internal static class AgileEncryption
 /// A minimal OLE compound-file reader ([MS-CFB]): enough to pull the EncryptionInfo and EncryptedPackage streams out
 /// of the one compound file an encrypted Office document is, the way the AlzReader reads its format.
 /// </summary>
-internal sealed class CompoundFile
+internal sealed class OleCompoundFile
 {
     private const uint EndOfChain = 0xFFFFFFFE;
     private const uint FreeSector = 0xFFFFFFFF;
@@ -265,7 +265,7 @@ internal sealed class CompoundFile
     private readonly uint _rootStart;
     private readonly IReadOnlyList<Entry> _entries;
 
-    public CompoundFile(string path)
+    public OleCompoundFile(string path)
     {
         _data = File.ReadAllBytes(path);
         if (_data.Length < 512)
