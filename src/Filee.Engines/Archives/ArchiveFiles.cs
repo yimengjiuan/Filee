@@ -69,6 +69,9 @@ internal static class ArchiveFiles
             try
             {
                 Directory.Move(source, target);
+                // A converter extracts into a hidden staging folder, so a partial result never shows; the folder the
+                // user gets is not hidden (the move keeps the attribute, Directory.SetLastWriteTime keeps the time).
+                new DirectoryInfo(target).Attributes &= ~FileAttributes.Hidden;
                 return;
             }
             catch (IOException) when (!SameVolume(source, target))
