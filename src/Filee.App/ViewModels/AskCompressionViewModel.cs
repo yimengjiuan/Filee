@@ -218,8 +218,7 @@ public sealed partial class AskCompressionViewModel : ObservableObject, IDisposa
                 var quality = await SearchQualityAsync(TargetMb() * 1_000_000, pending.Token);
                 if (pending.IsCancellationRequested)
                     return;
-                _quality = quality;
-                OnPropertyChanged(nameof(Quality));
+                Quality = quality;
             }
             // The estimate for the quality found, under the limit the conversion keeps to.
             await EstimateAsync(TimeSpan.Zero);
