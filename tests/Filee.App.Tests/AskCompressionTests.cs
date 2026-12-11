@@ -236,6 +236,85 @@ public class AskCompressionTests
         Assert.Equal("About 200 KB (80% smaller)", vm.EstimateText);
     }
 
+    /// <summary>
+    /// A target size searches for the quality that comes to it: 500 KB finds 50 of the estimate a tenth of the quality
+    /// in bytes, a size every quality fits goes to 100, one none fits stays at 1, and off again the slider's own
+    /// quality is back with no limit in the choice.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task A_target_size_finds_the_quality_and_the_choice_keeps_the_limit()
+    {
+        TestServices.EnsureInitialized();
+        var preset = BuiltInData.CreatePresets().Single(p => p.Id == "compress-image");
+        using var vm = Model(preset, ["a.jpg"], 1_000_000, c => 10_000L * c.ImageQuality);
+        Assert.Equal(75, vm.Quality);
+
+        vm.UseTargetSize = true;
+        vm.TargetUnit = vm.TargetUnits[0];
+        vm.TargetSize = 500;
+        await WaitForEstimate(vm);
+        Assert.Equal(50, vm.Quality);
+        Assert.Equal(500_000, vm.EstimatedBytes);
+        Assert.Equal(0.5, vm.Result().ImageMaxSizeMb);
+
+        vm.TargetUnit = vm.TargetUnits[1];
+        Assert.Equal(0.5m, vm.TargetSize);
+        vm.TargetSize = 2000;
+        await WaitForEstimate(vm);
+        Assert.Equal(100, vm.Quality);
+
+        vm.TargetSize = 0.005m;
+        await WaitForEstimate(vm);
+        Assert.Equal(1, vm.Quality);
+
+        vm.UseTargetSize = false;
+        await WaitForEstimate(vm);
+        Assert.Equal(75, vm.Quality);
+        Assert.Equal(750_000, vm.EstimatedBytes);
+        Assert.Equal(0, vm.Result().ImageMaxSizeMb);
+    }
+
+    /// <summary>The unit keeps the size in the other one: 500 KB becomes 0.5 MB and back.</summary>
+    [AvaloniaFact]
+    public async Task The_target_unit_keeps_the_size_in_the_other_unit()
+    {
+        TestServices.EnsureInitialized();
+        var preset = BuiltInData.CreatePresets().Single(p => p.Id == "compress-image");
+        using var vm = Model(preset, ["a.jpg"], 1_000_000, _ => 100_000);
+        vm.UseTargetSize = true;
+        vm.TargetUnit = vm.TargetUnits[0];
+        vm.TargetSize = 500;
+        await WaitForEstimate(vm);
+        Assert.Equal(0.5, vm.TargetMb());
+
+        vm.TargetUnit = vm.TargetUnits[1];
+        Assert.Equal(0.5m, vm.TargetSize);
+        Assert.Equal(0.5, vm.TargetMb());
+
+        vm.TargetUnit = vm.TargetUnits[0];
+        Assert.Equal(500m, vm.TargetSize);
+    }
+
+    /// <summary>Nothing or nothing positive in the box: no limit in the choice, and the estimate at the quality it was.</summary>
+    [AvaloniaFact]
+    public async Task An_empty_or_zero_target_compresses_as_the_preset_says()
+    {
+        TestServices.EnsureInitialized();
+        var preset = BuiltInData.CreatePresets().Single(p => p.Id == "compress-image");
+        using var vm = Model(preset, ["a.jpg"], 1_000_000, _ => 300_000);
+
+        vm.UseTargetSize = true;
+        await WaitForEstimate(vm);
+        Assert.Equal(75, vm.Quality);
+        Assert.Equal(300_000, vm.EstimatedBytes);
+        Assert.Equal(0, vm.Result().ImageMaxSizeMb);
+
+        vm.TargetSize = 0;
+        await WaitForEstimate(vm);
+        Assert.Equal(0, vm.TargetMb());
+        Assert.Equal(0, vm.Result().ImageMaxSizeMb);
+    }
+
     public static TheoryData<string, bool> Looks => new()
     {
         { "en", false }, { "en", true }, { "fr", false }, { "fr", true }, { "ko", false },
@@ -389,6 +468,7 @@ public class AskCompressionTests
         Assert.False(heic.AskCompression);
 
         Assert.True(new PresetEditorViewModel(new Preset { TargetFormat = "jpg" }, loc).ShowAskCompressionImage);
+        Assert.True(new PresetEditorViewModel(new Preset { TargetFormat = "jxl" }, loc).ShowAskCompressionImage);
         Assert.True(new PresetEditorViewModel(BuiltInData.CreatePresets().Single(p => p.Id == "compress-image"), loc).ShowAskCompressionImage);
     }
 

@@ -24,7 +24,10 @@ jobs:
         run: |
           set -e
           files=(out/Filee-win-x64/*)
-          first="${files[0]}"
+          # The Setup program names the version (the artifact also holds the portable zip and its SHA256SUMS.txt,
+          # which sorts first and would give a garbage version here).
+          first="$(find out/Filee-win-x64 -name 'Filee-*-Setup.exe' -print -quit)"
+          [ -n "$first" ] || { echo "No Filee-*-Setup.exe in the build artifacts"; exit 1; }
           version="$(basename "$first" | sed -E 's/^Filee-([0-9.]+)-win-.*/\1/')"
           tag="ci-$version-$(date +%Y%m%d%H%M)"
           gh release create "$tag" "${files[@]}" \

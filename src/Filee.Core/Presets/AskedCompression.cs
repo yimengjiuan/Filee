@@ -22,7 +22,9 @@ public enum CompressionKind
 
 /// <summary>The settings the window chose; only the ones of the kinds dropped matter.</summary>
 /// <param name="AudioBitrateKbps">0 for the bitrate the quality picks, as in the preset editor.</param>
-public sealed record CompressionChoice(int ImageQuality, MediaQuality VideoQuality, int AudioBitrateKbps, PdfCompression Pdf)
+/// <param name="ImageMaxSizeMb">The size in MB the pictures are compressed to, 0 to keep the preset's own limit.</param>
+public sealed record CompressionChoice(int ImageQuality, MediaQuality VideoQuality, int AudioBitrateKbps, PdfCompression Pdf,
+    double ImageMaxSizeMb = 0)
 {
     /// <summary>The preset's own settings: what the window starts with.</summary>
     public static CompressionChoice Of(Preset preset) =>
@@ -36,7 +38,7 @@ public static class AskedCompression
     /// has a quality for it: Filee writes it through FFmpeg, and ImageMagick can't encode the tile the estimate rests
     /// on. A HEIC file converts with the preset's own quality, as a PNG does.
     /// </summary>
-    public static readonly IReadOnlySet<string> LossyImageTargets = new HashSet<string>(["jpg", "webp", "avif"]);
+    public static readonly IReadOnlySet<string> LossyImageTargets = new HashSet<string>(["jpg", "webp", "avif", "jxl"]);
 
     /// <summary>
     /// The preset asks for the compression of the files dropped on it (<see cref="Preset.AskCompression"/>). Not a
@@ -44,7 +46,9 @@ public static class AskedCompression
     /// </summary>
     public static bool Asks(Preset preset) =>
         preset.AskCompression && !preset.IsGroup && !preset.IsTool
-        && !preset.JoinsIntoOneMedia && !preset.JoinsImages && !(preset.TargetFormat == "pdf" && preset.Pdf.MergeIntoSingle);
+        && !preset.JoinsIntoOneMedia && !preset.EncodesFrameSequence && !preset.JoinsImages && !preset.StacksBands
+        && preset.Image.RasterBands == RasterBands.Off
+        && !(preset.TargetFormat == "pdf" && preset.Pdf.MergeIntoSingle);
 
     /// <summary>
     /// What the window sets for <paramref name="path"/> on <paramref name="preset"/>, or null when the preset converts
@@ -81,6 +85,8 @@ public static class AskedCompression
     {
         var copy = preset.Clone();
         copy.Image.Quality = Math.Clamp(choice.ImageQuality, 1, 100);
+        if (choice.ImageMaxSizeMb > 0)
+            copy.Image.MaxSizeMb = choice.ImageMaxSizeMb;
         copy.Media.Quality = choice.VideoQuality;
         copy.Media.AudioBitrateKbps = Math.Max(0, choice.AudioBitrateKbps);
         copy.Pdf.Compression = choice.Pdf;

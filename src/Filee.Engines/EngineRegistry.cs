@@ -55,6 +55,7 @@ public static class EngineRegistry
         new HwpxConverter(loggers?.CreateLogger<HwpxConverter>()),
         new Translation.TranslatorConverter(loggers?.CreateLogger<Translation.TranslatorConverter>()),
         new ArchiveConverter(loggers?.CreateLogger<ArchiveConverter>()),
+        new PayloadDumperConverter(),
         new VectorConverter(),
         new Palettes.PaletteConverter(),
         new IcnsConverter(),
@@ -83,7 +84,7 @@ public static class EngineRegistry
         new PandocConverter(),
         new GhostscriptConverter(),
         new VisionConverter(), // before Tesseract: a Mac's OCR step (Tesseract reads the languages Vision doesn't)
-        new TesseractConverter(),
+        new TesseractConverter(loggers?.CreateLogger<TesseractConverter>()),
         new CalibreConverter(),
         new WeasyPrintConverter(),
         new LibreOfficeConverter(env, loggers?.CreateLogger<LibreOfficeConverter>()),
@@ -104,4 +105,7 @@ public static class EngineRegistry
     /// <summary>The engine that joins videos, audio files and pictures into one (FFmpeg).</summary>
     public static IMediaJoiner? FindMediaJoiner(IEnumerable<IConverter> converters) =>
         converters.OfType<IMediaJoiner>().FirstOrDefault();
+
+    /// <summary>The engine that opens password-protected PDF and Word (Office) documents for the job queue.</summary>
+    public static IDocumentUnlocker CreateDocumentUnlocker() => new Office.DocumentUnlocker();
 }

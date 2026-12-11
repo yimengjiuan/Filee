@@ -24,6 +24,8 @@
                      exiftool.exe (the "-k" makes it wait for a key), with its exiftool_files/ beside it
       weasyprint/    WeasyPrint (BSD-3-Clause, separate program), its Windows "onedir" build: weasyprint.exe with
                      its _internal/ folder (Python, Pango, HarfBuzz, ...) and LICENSE, HTML -> PDF
+      payload-dumper-go/  payload-dumper-go 1.2.2 (Apache-2.0, separate program), Android OTA payload.bin ->
+                     partition images: payload-dumper-go-64.exe + payload-dumper-go-32.exe
 
   Every download is pinned to a version and verified with SHA-256 (src/Filee.Engines/Infrastructure/engines.json,
   shared with the app). Downloads are cached in build/.cache.
@@ -425,6 +427,15 @@ if ('calibre' -in $selected) {
     Reset-Folder $target
     Get-ChildItem $convert.DirectoryName -Force | Move-Item -Destination $target
     Remove-Item $tmp -Recurse -Force
+}
+
+if ('payload-dumper-go' -in $selected) {
+    # The zip's single top folder holds both exes already named for the layout; Expand-Flat drops the folder.
+    $target = Join-Path $Destination 'payload-dumper-go'
+    Expand-Flat (Get-Engine 'payload-dumper-go') $target
+    foreach ($exe in 'payload-dumper-go-64.exe', 'payload-dumper-go-32.exe') {
+        if (-not (Test-Path (Join-Path $target $exe))) { throw "$exe not found in the archive." }
+    }
 }
 
 foreach ($folder in $RuntimeTo) {

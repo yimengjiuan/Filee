@@ -47,6 +47,8 @@ public sealed partial class AskCompressionViewModel : ObservableObject, IDisposa
 
         var start = CompressionChoice.Of(preset);
         _quality = Math.Clamp(start.ImageQuality, 1, 100);
+        TargetUnits = [new(FileSizeUnit.KB, "KB"), new(FileSizeUnit.MB, "MB")];
+        _targetUnit = TargetUnits[1];
         VideoQualities = Enum.GetValues<MediaQuality>().Select(v => new Choice<MediaQuality>(v, loc[$"presets.media_quality.{v}"])).ToList();
         _videoQuality = VideoQualities.First(q => q.Value == start.VideoQuality);
         AudioBitrates = [.. PresetEditorViewModel.BitrateSteps.Append(start.AudioBitrateKbps).Distinct()
@@ -81,6 +83,29 @@ public sealed partial class AskCompressionViewModel : ObservableObject, IDisposa
     [ObservableProperty]
     private int _quality;
 
+    /// <summary>The slider's own quality, kept while the target has it: off, the slider is back at it.</summary>
+    private int _qualityBeforeTarget;
+
+    /// <summary>"Compress to a size": the pictures come out at about the size typed, instead of at a quality. Off, the
+    /// quality slider rules as before. The window finds the quality the target takes (the estimate searched over the
+    /// qualities) and, when converting, the preset's own size limit keeps to the target whatever the estimate guessed.</summary>
+    [ObservableProperty]
+    private bool _useTargetSize;
+
+    /// <summary>The size to compress the pictures to, in <see cref="TargetUnit"/>; 0 or empty waits for one.</summary>
+    [ObservableProperty]
+    private decimal? _targetSize;
+
+    public IReadOnlyList<Choice<FileSizeUnit>> TargetUnits { get; }
+
+    /// <summary>The size box, as the preset editor's: its maximum, step and digits follow the unit.</summary>
+    public decimal TargetMaximum => TargetUnit.Value == FileSizeUnit.KB ? 4_096_000 : 4096;
+    public decimal TargetIncrement => TargetUnit.Value == FileSizeUnit.KB ? 10 : 0.5m;
+    public string TargetFormat => TargetUnit.Value == FileSizeUnit.KB ? "0.####" : "0.#######";
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(TargetMaximum), nameof(TargetIncrement), nameof(TargetFormat))]
+    private Choice<FileSizeUnit> _targetUnit;
+
     public IReadOnlyList<Choice<MediaQuality>> VideoQualities { get; }
 
     [ObservableProperty]
@@ -113,6 +138,101 @@ public sealed partial class AskCompressionViewModel : ObservableObject, IDisposa
 
     partial void OnQualityChanged(int value) => _ = EstimateAsync(_delay);
 
+    partial void OnUseTargetSizeChanged(bool value)
+    {
+        // The quality the search lands on is only for this target: off, the slider's own is back.
+        if (value)
+        {
+            _qualityBeforeTarget = Quality;
+            _ = SearchAsync();
+        }
+        else
+        {
+            _quality = _qualityBeforeTarget;
+            OnPropertyChanged(nameof(Quality));
+            _ = EstimateAsync(TimeSpan.Zero);
+        }
+    }
+
+    partial void OnTargetSizeChanged(decimal? value)
+    {
+        if (UseTargetSize)
+            _ = SearchAsync();
+    }
+
+    partial void OnTargetUnitChanged(Choice<FileSizeUnit>? oldValue, Choice<FileSizeUnit>? newValue)
+    {
+        if (oldValue is null || oldValue.Value == newValue?.Value)
+            return;
+        // The size keeps itself in the other unit: 500 KB becomes 0.5 MB. The box's maximum is raised before the value
+        // grows and lowered after it shrinks, so the box never cuts it on the way.
+        var toKilobytes = newValue!.Value == FileSizeUnit.KB;
+        if (toKilobytes)
+            OnPropertyChanged(nameof(TargetMaximum));
+        TargetSize *= toKilobytes ? 1000m : 0.001m;
+        if (!toKilobytes)
+            OnPropertyChanged(nameof(TargetMaximum));
+        if (UseTargetSize)
+            _ = SearchAsync();
+    }
+
+    /// <summary>The target in megabytes, or 0 when the mode is off or nothing (or nothing positive) is in.</summary>
+    public double TargetMb() => UseTargetSize && TargetSize is > 0
+        ? (double)(TargetUnit.Value == FileSizeUnit.KB ? TargetSize.Value / 1000m : TargetSize.Value)
+        : 0;
+
+    /// <summary>The quality the target takes: the highest one whose estimate stays under it, halving 1..100 (about
+    /// seven estimates). A quality over it and one under it never both stay: the estimate rises with the quality.</summary>
+    private async Task<int> SearchQualityAsync(double targetBytes, CancellationToken cancellationToken)
+    {
+        int low = 1, high = 100;
+        while (low < high)
+        {
+            var middle = (low + high + 1) / 2;
+            if (await _estimate(ChoiceFor(middle), cancellationToken) is not { } bytes)
+                return Quality; // nothing can be estimated: the preset's own quality, which the limit keeps to the target
+            if (bytes <= targetBytes)
+                low = middle;
+            else
+                high = middle - 1;
+        }
+        return low;
+    }
+
+    private CompressionChoice ChoiceFor(int quality) => new(quality, VideoQuality.Value, AudioBitrate.Value, PdfLevel.Value);
+
+    /// <summary>The quality the target takes, then the estimate for it: the search drops itself as soon as another
+    /// change comes, as an estimate does.</summary>
+    private async Task SearchAsync()
+    {
+        _pending?.Cancel();
+        _pending?.Dispose();
+        var pending = _pending = new CancellationTokenSource();
+        try
+        {
+            if (TargetMb() > 0)
+            {
+                IsEstimating = true;
+                EstimatedBytes = null;
+                EstimateText = _loc["compression.estimating"];
+                var quality = await SearchQualityAsync(TargetMb() * 1_000_000, pending.Token);
+                if (pending.IsCancellationRequested)
+                    return;
+                Quality = quality;
+            }
+            // The estimate for the quality found, under the limit the conversion keeps to.
+            await EstimateAsync(TimeSpan.Zero);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            if (pending == _pending)
+                IsEstimating = false;
+        }
+    }
+
     partial void OnVideoQualityChanged(Choice<MediaQuality>? oldValue, Choice<MediaQuality> newValue)
     {
         if (!Choices.Restore(oldValue, newValue, v => VideoQuality = v))
@@ -132,7 +252,7 @@ public sealed partial class AskCompressionViewModel : ObservableObject, IDisposa
     }
 
     /// <summary>The settings chosen.</summary>
-    public CompressionChoice Result() => new(Quality, VideoQuality.Value, AudioBitrate.Value, PdfLevel.Value);
+    public CompressionChoice Result() => new(Quality, VideoQuality.Value, AudioBitrate.Value, PdfLevel.Value, TargetMb());
 
     /// <summary>The settings chosen, and whether the preset keeps them.</summary>
     public CompressionAnswer Answer() => new(Result(), Remember);
